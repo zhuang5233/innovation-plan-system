@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('学生查询')}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar('students')}"></th:block>
+<main class="container-fluid px-4 py-4">
+    <th:block th:replace="~{fragments/layout :: alerts}"></th:block>
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h1 class="h4 mb-3">学生账户查询</h1>
+            <form class="row g-3" method="get" th:action="@{/accounts/students}">
+                <div class="col-md-3">
+                    <label class="form-label">姓名</label>
+                    <input class="form-control" type="text" name="name" th:value="${name}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">学号</label>
+                    <input class="form-control" type="text" name="studentNo" th:value="${studentNo}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">学院</label>
+                    <select class="form-select" name="collegeId">
+                        <option value="">全部学院</option>
+                        <option th:each="college : ${colleges}" th:value="${college.id}" th:selected="${collegeId == college.id}" th:text="${college.name}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">专业</label>
+                    <input class="form-control" type="text" name="major" th:value="${major}">
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button class="btn btn-primary" type="submit">查询</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/accounts/students}">重置</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>姓名</th>
+                    <th>账号</th>
+                    <th>学号</th>
+                    <th>学院</th>
+                    <th>专业</th>
+                    <th>年级</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="student : ${students}">
+                    <td th:text="${student.user.displayName}">张三</td>
+                    <td th:text="${student.user.username}">s_zhangsan</td>
+                    <td th:text="${student.studentNo}">20260001</td>
+                    <td th:text="${student.user.collegeName}">计算机学院</td>
+                    <td th:text="${student.major}">软件工程</td>
+                    <td th:text="${student.grade}">2023</td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <form th:action="@{'/accounts/' + ${student.user.id} + '/reset-password'}" method="post">
+                                <input type="hidden" name="redirectTo" value="/accounts/students">
+                                <button class="btn btn-sm btn-outline-warning" type="submit">重置密码</button>
+                            </form>
+                            <form th:action="@{'/admin/accounts/students/' + ${student.user.id} + '/delete'}" method="post">
+                                <button class="btn btn-sm btn-outline-danger" type="submit"
+                                        onclick="return confirm('确定删除该学生账户？删除后不可恢复')">删除</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(students)}">
+                    <td colspan="7" class="text-center text-secondary py-4">未查询到符合条件的学生账户。</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

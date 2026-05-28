@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('项目管理')}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar('projects')}"></th:block>
+<main class="container-fluid px-4 py-4">
+    <th:block th:replace="~{fragments/layout :: alerts}"></th:block>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between flex-wrap gap-3 mb-3">
+                <h1 class="h4 mb-0">项目管理与审核</h1>
+                <a class="btn btn-outline-primary" th:href="@{/projects/export(title=${title},collegeId=${collegeId},stage=${stage})}">导出当前结果</a>
+            </div>
+            <form class="row g-3" method="get" th:action="@{/projects/manage}">
+                <div class="col-md-4">
+                    <label class="form-label">项目名称</label>
+                    <input class="form-control" type="text" name="title" th:value="${title}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">学院</label>
+                    <select class="form-select" name="collegeId">
+                        <option value="">全部学院</option>
+                        <option th:each="college : ${colleges}" th:value="${college.id}" th:selected="${collegeId == college.id}" th:text="${college.name}"></option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">项目阶段</label>
+                    <select class="form-select" name="stage">
+                        <option value="">全部阶段</option>
+                        <option th:each="item : ${stages}" th:value="${item}" th:selected="${stage == item}" th:text="${item.label}"></option>
+                    </select>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button class="btn btn-primary" type="submit">查询</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/projects/manage}">重置</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 project-table">
+                <thead class="table-light">
+                <tr>
+                    <th>编号/名称</th>
+                    <th>学院</th>
+                    <th>负责人</th>
+                    <th>指导教师</th>
+                    <th>阶段</th>
+                    <th>结题状态</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="project : ${projects}">
+                    <td>
+                        <div class="fw-semibold" th:text="${project.title}">项目名称</div>
+                        <div class="small text-secondary" th:text="${project.code + ' / ' + project.level + ' / ' + project.category}">元信息</div>
+                    </td>
+                    <td th:text="${project.college.name}">学院</td>
+                    <td th:text="${project.leaderName}">负责人</td>
+                    <td th:text="${project.advisorName}">指导教师</td>
+                    <td>
+                        <span class="badge text-bg-secondary mb-2" th:text="${project.stage.label}">执行中</span>
+                        <form th:action="@{'/projects/' + ${project.id} + '/stage'}" method="post" class="d-flex gap-2">
+                            <select class="form-select form-select-sm" name="stage">
+                                <option th:each="item : ${stages}" th:value="${item}" th:selected="${project.stage == item}" th:text="${item.label}"></option>
+                            </select>
+                            <button class="btn btn-sm btn-outline-primary" type="submit">更新</button>
+                        </form>
+                    </td>
+                    <td>
+                        <div th:if="${project.closureApplication == null}" class="text-secondary">未发起</div>
+                        <div th:if="${project.closureApplication != null}">
+                            <div class="fw-semibold" th:text="${project.closureApplication.status.label}">状态</div>
+                            <div class="small text-secondary" th:text="${project.closureApplication.submittedAt != null ? #temporals.format(project.closureApplication.submittedAt, 'yyyy-MM-dd HH:mm') : '未提交'}">提交时间</div>
+                            <div class="small text-secondary" th:text="${project.closureApplication.auditComment}"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="vstack gap-2" th:if="${project.closureApplication != null and project.closureApplication.status.name() == 'SUBMITTED'}">
+                            <form th:action="@{'/projects/closures/' + ${project.closureApplication.id} + '/review'}" method="post" class="vstack gap-2">
+                                <input class="form-control form-control-sm" type="text" name="auditComment" placeholder="审核意见">
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-success" type="submit" name="approve" value="true">通过</button>
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" name="approve" value="false">退回</button>
+                                </div>
+                            </form>
+                        </div>
+                        <form th:if="${currentUser.role.name() == 'ADMIN'}" th:action="@{'/projects/' + ${project.id} + '/delete'}" method="post">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">删除异常项目</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(projects)}">
+                    <td colspan="7" class="text-center text-secondary py-4">暂无符合条件的项目。</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

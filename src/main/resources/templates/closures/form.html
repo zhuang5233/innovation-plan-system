@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('结题填报')}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar('closure')}"></th:block>
+<main class="container-fluid px-4 py-4">
+    <th:block th:replace="~{fragments/layout :: alerts}"></th:block>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h1 class="h5">可发起结题的项目</h1>
+                    <p class="text-secondary small">仅显示本人主持或参与的已立项/执行中项目。</p>
+                    <div class="list-group">
+                        <a class="list-group-item list-group-item-action"
+                           th:each="project : ${eligibleProjects}"
+                           th:href="@{/closures/new(projectId=${project.id})}"
+                           th:classappend="${selectedProject != null and selectedProject.id == project.id} ? 'active'">
+                            <div class="fw-semibold" th:text="${project.title}">项目名称</div>
+                            <div class="small" th:text="${project.code + ' / ' + project.stage.label}">项目编号</div>
+                        </a>
+                    </div>
+                    <div class="text-secondary" th:if="${#lists.isEmpty(eligibleProjects)}">当前没有可提交结题的项目。</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4" th:if="${selectedProject != null}">
+                    <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+                        <div>
+                            <h2 class="h4 mb-1" th:text="${selectedProject.title}">项目名称</h2>
+                            <div class="text-secondary small" th:text="${selectedProject.code + ' / ' + selectedProject.college.name + ' / 指导教师：' + selectedProject.advisorName}">项目元信息</div>
+                        </div>
+                        <span class="badge text-bg-info align-self-start" th:text="${application?.status?.label ?: '未填报'}">状态</span>
+                    </div>
+
+                    <div class="alert alert-info" th:if="${application != null and !editable}">
+                        该结题申请已提交或已通过审核，学生端不可再修改或撤回。
+                    </div>
+
+                    <form th:object="${closureForm}" method="post" enctype="multipart/form-data" class="vstack gap-3">
+                        <input type="hidden" name="_csrf" th:value="${_csrf?.token}">
+                        <input type="hidden" th:field="*{projectId}">
+                        <div>
+                            <label class="form-label">项目执行情况简介 <span class="text-danger">*</span></label>
+                            <textarea class="form-control" th:field="*{projectExecutionSummary}" rows="5" th:readonly="${!editable}" placeholder="描述项目执行过程、主要工作、遇到的问题与解决思路..."></textarea>
+                        </div>
+                        <div>
+                            <label class="form-label">研究总结报告 <span class="text-danger">*</span></label>
+                            <textarea class="form-control" th:field="*{researchSummary}" rows="5" th:readonly="${!editable}" placeholder="总结研究成果、创新点、实验数据、分析结论..."></textarea>
+                        </div>
+                        <div>
+                            <label class="form-label">经费使用情况</label>
+                            <textarea class="form-control" th:field="*{budgetUsage}" rows="4" th:readonly="${!editable}" placeholder="说明经费使用明细、支出比例等情况（选填）"></textarea>
+                        </div>
+                        <div class="row g-3" th:if="${editable}">
+                            <div class="col-md-4">
+                                <label class="form-label">结题报告</label>
+                                <input class="form-control" type="file" name="reportFiles" multiple>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">成果证明</label>
+                                <input class="form-control" type="file" name="achievementFiles" multiple>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">论文/专利</label>
+                                <input class="form-control" type="file" name="paperFiles" multiple>
+                            </div>
+                        </div>
+                        <div class="row g-3" th:if="${editable}">
+                            <div class="col-md-6">
+                                <label class="form-label">经费使用材料</label>
+                                <input class="form-control" type="file" name="budgetFiles" multiple>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="small text-secondary mb-2">已上传材料</div>
+                            <div class="vstack gap-2" th:if="${application != null and !#lists.isEmpty(application.attachments)}">
+                                <a class="attachment-link"
+                                   th:each="attachment : ${application.attachments}"
+                                   th:href="@{'/closures/attachments/' + ${attachment.id}}"
+                                   th:text="${attachment.materialType.label + ' - ' + attachment.originalFilename}"></a>
+                            </div>
+                            <div class="text-secondary small" th:if="${application == null or #lists.isEmpty(application.attachments)}">暂无上传材料。</div>
+                        </div>
+                        <div class="d-flex gap-2" th:if="${editable}">
+                            <button class="btn btn-outline-primary" type="submit" formaction="/closures/save-draft">保存草稿</button>
+                            <button class="btn btn-primary" type="submit" formaction="/closures/submit">提交结题</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-body p-4 text-secondary" th:if="${selectedProject == null}">
+                    请先从左侧选择项目，或确认当前账号是否已参与可结题项目。
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

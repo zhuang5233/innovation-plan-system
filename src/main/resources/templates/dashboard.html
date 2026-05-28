@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('首页')}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar('dashboard')}"></th:block>
+<main class="container-fluid px-4 py-4">
+    <th:block th:replace="~{fragments/layout :: alerts}"></th:block>
+
+    <div class="alert alert-warning" th:if="${forcePasswordChange}">
+        当前账户仍在使用初始密码，请尽快前往“修改密码”完成安全更新。
+    </div>
+
+    <section class="mb-4">
+        <h1 class="h3 mb-2">欢迎使用大创训练计划管理系统</h1>
+        <p class="text-secondary mb-0" th:text="${currentUser.role.label + '：' + currentUser.displayName}">当前身份</p>
+    </section>
+
+    <section class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card stat-card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-secondary small">项目数量</div>
+                    <div class="display-6 fw-bold" th:text="${projectCount}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-secondary small">待处理结题</div>
+                    <div class="display-6 fw-bold" th:text="${pendingClosureCount}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-secondary small">学院范围</div>
+                    <div class="display-6 fw-bold" th:text="${collegeCount}">0</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="row g-3">
+        <div class="col-lg-6" th:if="${role.name() == 'ADMIN' or role.name() == 'COLLEGE_ADMIN'}">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h5">管理员工作台</h2>
+                    <p class="text-secondary">支持账户检索、项目审核、状态变更与导出。</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-primary" th:href="@{/projects/manage}">进入项目管理</a>
+                        <a class="btn btn-outline-primary" th:href="@{/accounts/students}">学生查询</a>
+                        <a class="btn btn-outline-primary" th:href="@{/accounts/teachers}">教师查询</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6" th:if="${role.name() == 'STUDENT'}">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h5">学生工作台</h2>
+                    <p class="text-secondary">仅允许对本人主持或参与的已立项项目发起结题申请，可保存草稿后再提交。</p>
+                    <a class="btn btn-primary" th:href="@{/closures/new}">进入结题填报</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h5">安全提醒</h2>
+                    <ul class="text-secondary mb-0 ps-3">
+                        <li>所有密码均采用 BCrypt 加密存储。</li>
+                        <li>院级管理员仅可访问本院数据，服务层额外校验防越权。</li>
+                        <li>学生提交结题后不可自行撤回或修改。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

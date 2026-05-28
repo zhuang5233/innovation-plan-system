@@ -1,0 +1,99 @@
+:root {
+    color-scheme: light dark;
+    --app-bg: #f5f7fb;
+    --app-primary: #1f4fd7;
+    --app-primary-dark: #173ca4;
+    --app-surface: #ffffff;
+    --app-text: #1f2937;
+    --app-border: #e5e7eb;
+}
+
+body {
+    background: var(--app-bg);
+    color: var(--app-text);
+}
+
+.app-navbar {
+    background: linear-gradient(120deg, var(--app-primary), var(--app-primary-dark));
+}
+
+.app-navbar .navbar-brand,
+.app-navbar .nav-link,
+.app-navbar .navbar-toggler {
+    color: #fff;
+}
+
+.app-navbar .nav-link.active,
+.app-navbar .nav-link:hover {
+    color: #dbeafe;
+}
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(180deg, #edf2ff, #f8fafc);
+}
+
+.login-panel {
+    background: linear-gradient(135deg, #1d4ed8, #0f172a);
+}
+
+.card {
+    border-radius: 1rem;
+}
+
+.stat-card {
+    background: linear-gradient(180deg, #ffffff, #f8fbff);
+}
+
+.table > :not(caption) > * > * {
+    vertical-align: middle;
+}
+
+.attachment-link {
+    display: block;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--app-border);
+    border-radius: 0.75rem;
+    color: var(--app-primary-dark);
+    background: #fff;
+    text-decoration: none;
+}
+
+.attachment-link:hover,
+.attachment-link:focus {
+    background: #eff6ff;
+    outline: none;
+}
+
+.project-table form {
+    margin-bottom: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --app-bg: #111827;
+        --app-surface: #1f2937;
+        --app-text: #f3f4f6;
+        --app-border: #334155;
+    }
+
+    body,
+    .card,
+    .table,
+    .table-light,
+    .list-group-item,
+    .attachment-link,
+    .form-control,
+    .form-select {
+        background-color: var(--app-surface) !important;
+        color: var(--app-text) !important;
+        border-color: var(--app-border) !important;
+    }
+
+    .text-secondary,
+    .small {
+        color: #cbd5e1 !important;
+    }
+}

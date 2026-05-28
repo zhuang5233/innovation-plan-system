@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('系统管理')}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar('admin')}"></th:block>
+<main class="container-fluid px-4 py-4">
+    <th:block th:replace="~{fragments/layout :: alerts}"></th:block>
+
+    <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h1 class="h4 mb-3">学院管理</h1>
+            <form th:action="@{/admin/colleges}" method="post" class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">学院编号</label>
+                    <input class="form-control" type="text" name="code" placeholder="如：CS" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">学院名称</label>
+                    <input class="form-control" type="text" name="name" placeholder="如：计算机学院" required>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button class="btn btn-primary w-100" type="submit">添加学院</button>
+                </div>
+            </form>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                    <tr><th>编号</th><th>学院名称</th><th>已有账号</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="college : ${colleges}">
+                        <td th:text="${college['code']}">CS</td>
+                        <td th:text="${college['name']}">计算机学院</td>
+                        <td th:text="${college['userCount']} + ' 人'">0 人</td>
+                        <td>
+                            <form th:action="@{'/admin/colleges/' + college['id'] + '/delete'}" method="post">
+                                <button class="btn btn-sm btn-outline-danger" type="submit"
+                                        th:disabled="${college['userCount'] > 0}"
+                                        onclick="return confirm('确定要删除该学院吗？')">删除</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h1 class="h4 mb-3">创建二级学院管理员</h1>
+            <form th:action="@{/admin/college-admin/create}" method="post" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">账号</label>
+                    <input class="form-control" type="text" name="username" placeholder="登录账号（英文/数字）" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">姓名</label>
+                    <input class="form-control" type="text" name="displayName" placeholder="管理员姓名" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">所属学院</label>
+                    <select class="form-select" name="collegeId" required>
+                        <option value="">请选择学院</option>
+                        <option th:each="college : ${colleges}" th:value="${college.id}" th:text="${college.name}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">初始密码</label>
+                    <input class="form-control" type="password" name="initialPassword" placeholder="初始登录密码" required>
+                </div>
+                <div class="col-12">
+                    <button class="btn btn-primary" type="submit">创建院级管理员</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h1 class="h4 mb-3">批量导入学生账户</h1>
+            <p class="text-secondary small mb-3">
+                支持 CSV 格式。第一行必须为表头：<code>displayName,studentNo,collegeId,major,grade,initialPassword</code><br>
+                collegeId 为学院编号（计算机学院=1，经济管理学院=2），grade 和 initialPassword 选填，密码默认 Init@123456
+            </p>
+            <form th:action="@{/admin/students/import}" method="post" enctype="multipart/form-data" class="row g-3">
+                <div class="col-md-8">
+                    <input class="form-control" type="file" name="file" accept=".csv" required>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-primary" type="submit">导入学生</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card border-0 shadow-sm">
+        <div class="card-body">
+            <h1 class="h4 mb-3">批量导入项目</h1>
+            <p class="text-secondary small mb-3">
+                支持 CSV 格式。第一行必须为表头：<code>code,title,category,level,description,leaderStudentNo,advisorEmployeeNo,collegeId</code><br>
+                category 可填：创新训练/创业训练；level 可填：国家级/省级/校级；collegeId 学院编号：计算机学院=1，经济管理学院=2
+            </p>
+            <form th:action="@{/admin/projects/import}" method="post" enctype="multipart/form-data" class="row g-3">
+                <div class="col-md-8">
+                    <input class="form-control" type="file" name="file" accept=".csv" required>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-primary" type="submit">导入项目</button>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

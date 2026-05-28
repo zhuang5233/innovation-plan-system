@@ -1,0 +1,15 @@
+target/
+data/
+*.mv.db
+*.trace.db
+deploy*.py
+deploy*.sh
+deploy*.ps1
+install*.py
+install*.sh
+install*.ps1
+check_network.py
+*.log
+.DS_Store
+Thumbs.db
+uploads/
